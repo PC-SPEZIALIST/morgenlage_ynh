@@ -1,0 +1,11 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Adresse ändern..."
+
+ynh_config_change_url_nginx
+lokal_schreiben
+
+ynh_print_warn "Die Skripte auf den NAS enthalten noch die alte Adresse. Bitte dort das neue Skript aus den Einstellungen der App eintragen."

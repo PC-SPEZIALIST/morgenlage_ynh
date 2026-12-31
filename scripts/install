@@ -1,0 +1,36 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Einstellungen und Deploy Key anlegen..."
+
+# Die App braucht nur den Benutzernamen. Ohne diese Zeile reicht YunoHost auch das Passwort weiter.
+ynh_app_setting_set --key=auth_header --value=basic-without-password
+ynh_app_setting_set_default --key=repo_url --value="git@github.com:PC-SPEZIALIST/Morgenlage.git"
+ynh_app_setting_set_default --key=minute --value=$((RANDOM % 60))
+
+mkdir -p "$geheim"
+chmod 750 "$geheim"
+[ -f "$geheim/deploy_ed25519" ] || ssh-keygen -q -t ed25519 -N "" -C "morgenlage@$domain" -f "$geheim/deploy_ed25519"
+# Der öffentliche Teil steht im Hinweis nach der Installation.
+ynh_app_setting_set --key=deploy_schluessel --value="$(cat "$geheim/deploy_ed25519.pub")"
+
+paket_einrichten
+konfig erstwerte "$domain"
+rechte_setzen
+
+ynh_script_progression "Webserver und Zeitplan einrichten..."
+
+ynh_config_add_phpfpm
+ynh_config_add_nginx
+ynh_config_add --template="cron" --destination="/etc/cron.d/$app"
+# Nach einer Installation schreibt YunoHost die Regeln der Anmeldung nicht von selbst neu.
+yunohost app ssowatconf
+
+ynh_script_progression "Code der Morgenlage holen..."
+
+# Klappt nur, wenn der Deploy Key schon eingetragen ist. Sonst zeigt die App, was zu tun ist.
+"$paket/version-holen.sh" --still || ynh_print_warn "Der Code ließ sich noch nicht holen. Einzelheiten stehen in den Einstellungen der App."
+
+ynh_script_progression "Die Morgenlage ist eingerichtet."

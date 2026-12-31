@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# YunoHost ruft das nach dem Löschen eines Benutzers auf: Newsletter abbestellen, persönliche Einträge löschen.
+benutzer=$1
+app=morgenlage
+code=$(yunohost app setting "$app" install_dir)/code
+php=php$(yunohost app setting "$app" php_version)
+
+[ -d "$code" ] || exit 0
+# Code 1 heißt nur: Zu diesem Benutzer war nichts gespeichert.
+runuser -u "$app" -- "$php" "$code/bin/newsletter.php" "--abmelden=$benutzer" || [ $? = 1 ]

@@ -1,0 +1,3 @@
+# Zwischenspeicher des package_linter
+.*.schema.json
+.spdx_licenses

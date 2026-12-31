@@ -1,0 +1,1 @@
+Everything needed day to day is in the configuration of the app, in German. The code lives in `__INSTALL_DIR__/code` and belongs to root, settings and secrets are in `/etc/__APP__`, the database is `__DATA_DIR__/morgenlage.sqlite`. Backups contain all credentials in clear text.

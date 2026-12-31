@@ -1,0 +1,21 @@
+#!/bin/bash
+
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+ynh_print_info "Dateien für die Sicherung zusammenstellen..."
+
+ynh_backup "$install_dir"
+ynh_backup "$geheim"
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_backup "/etc/php/$php_version/fpm/pool.d/$app.conf"
+ynh_backup "/etc/cron.d/$app"
+
+# YunoHost kopiert erst nach diesem Skript. Eine Datenbank in Benutzung wäre dabei womöglich halb geschrieben,
+# deshalb kommt ein in sich stimmiger Abzug in die Sicherung.
+if [ -f "$data_dir/morgenlage.sqlite" ]; then
+    ynh_safe_rm "$data_dir/sicherung.sqlite"
+    ynh_exec_as_app "php$php_version" -r '$db = new PDO("sqlite:" . $argv[1]); $db->exec("PRAGMA busy_timeout = 10000"); $db->prepare("VACUUM INTO ?")->execute([$argv[2]]);' \
+        "$data_dir/morgenlage.sqlite" "$data_dir/sicherung.sqlite"
+    mv "$data_dir/sicherung.sqlite" ./morgenlage.sqlite
+fi

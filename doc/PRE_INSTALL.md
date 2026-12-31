@@ -1,0 +1,3 @@
+- The app needs a whole domain, preferably a dedicated subdomain with a valid certificate.
+- Choose your staff group for access. The pages contain customer data.
+- Afterwards a deploy key has to be added on GitHub, which requires admin rights on the private repository.

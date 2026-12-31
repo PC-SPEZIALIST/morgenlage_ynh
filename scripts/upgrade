@@ -1,0 +1,18 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Paket aktualisieren..."
+
+ynh_app_setting_set --key=auth_header --value=basic-without-password
+
+paket_einrichten
+konfig erstwerte "$domain"
+rechte_setzen
+
+ynh_config_add_phpfpm
+ynh_config_add_nginx
+ynh_config_add --template="cron" --destination="/etc/cron.d/$app"
+
+ynh_script_progression "Das Paket ist aktuell. Neue Versionen der Morgenlage holt der Server unabhängig davon."

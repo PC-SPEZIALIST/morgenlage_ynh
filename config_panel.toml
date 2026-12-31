@@ -1,0 +1,302 @@
+version = "1.0"
+
+[uebersicht]
+name = "Übersicht"
+
+    [uebersicht.version]
+    name = "Version"
+
+        [uebersicht.version.zustand]
+        type = "alert"
+        ask = ""
+
+        [uebersicht.version.deploy_schluessel]
+        ask = "Deploy Key"
+        help = "Einmal in GitHub eintragen: Repo Morgenlage, Settings, Deploy keys, Add deploy key. Der Titel ist frei, „Allow write access“ bleibt aus."
+        type = "text"
+        optional = true
+
+        [uebersicht.version.aktualisieren]
+        ask = "Jetzt aktualisieren"
+        help = "Holt die neueste fertige Version aus GitHub und prüft sie vorher. Von selbst passiert das jede Stunde."
+        type = "button"
+        style = "success"
+
+    [uebersicht.quellen]
+    name = "Datenquellen"
+
+        [uebersicht.quellen.quellen_stand]
+        type = "markdown"
+        ask = ""
+
+        [uebersicht.quellen.quelle]
+        bind = "null"
+        ask = "Abrufen"
+        type = "select"
+        default = "faellig"
+        choices.faellig = "Alles, was gerade fällig ist"
+        choices.docbee = "DocBee"
+        choices.placetel = "Placetel"
+        choices.email = "NoSpamProxy oder Exchange Online"
+        choices.nsight = "N-sight"
+        choices.updown = "updown.io"
+        choices.kuma = "Uptime Kuma"
+        choices.timetac = "TimeTac"
+        choices.hannover_de = "hannover.de"
+
+        [uebersicht.quellen.abrufen]
+        ask = "Daten jetzt abrufen"
+        help = "Zum Testen eines neuen Zugangs den Dienst auswählen. Fehler erscheinen als Meldung und danach in der Liste."
+        type = "button"
+        style = "info"
+
+[zugang]
+name = "Zugangsdaten"
+help = "Gespeicherte Schlüssel werden nicht mehr angezeigt. Ein leeres Feld lässt den vorhandenen Schlüssel stehen. Danach unter Übersicht einmal abrufen."
+
+    [zugang.docbee]
+    name = "DocBee"
+
+        [zugang.docbee.docbee_url]
+        ask = "Adresse"
+        type = "string"
+        example = "https://firma.docbee.com"
+
+        [zugang.docbee.docbee_token]
+        ask = "Access Token"
+        type = "string"
+        redact = true
+
+    [zugang.placetel]
+    name = "Placetel"
+
+        [zugang.placetel.placetel_token]
+        ask = "API-Schlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.nospamproxy]
+    name = "NoSpamProxy"
+
+        [zugang.nospamproxy.nospamproxy_url]
+        ask = "Adresse"
+        type = "string"
+        example = "https://nospamproxy.example.com"
+
+        [zugang.nospamproxy.nospamproxy_token]
+        ask = "API-Schlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.exchange]
+    name = "Exchange Online (nur ohne NoSpamProxy)"
+
+        [zugang.exchange.exchange_tenant]
+        ask = "Mandanten-ID"
+        type = "string"
+
+        [zugang.exchange.exchange_client_id]
+        ask = "Client-ID"
+        type = "string"
+
+        [zugang.exchange.exchange_client_secret]
+        ask = "Geheimer Clientschlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.nsight]
+    name = "N-sight"
+
+        [zugang.nsight.nsight_url]
+        ask = "Adresse"
+        type = "string"
+
+        [zugang.nsight.nsight_token]
+        ask = "API-Schlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.updown]
+    name = "updown.io"
+
+        [zugang.updown.updown_token]
+        ask = "Leseschlüssel (read-only)"
+        type = "string"
+        redact = true
+
+    [zugang.kuma]
+    name = "Uptime Kuma"
+
+        [zugang.kuma.kuma_url]
+        ask = "Adresse ohne /metrics"
+        type = "string"
+        example = "https://uptime.example.com"
+
+        [zugang.kuma.kuma_token]
+        ask = "API-Schlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.timetac]
+    name = "TimeTac"
+
+        [zugang.timetac.timetac_account]
+        ask = "Account"
+        type = "string"
+
+        [zugang.timetac.timetac_client_id]
+        ask = "Client-ID"
+        type = "string"
+
+        [zugang.timetac.timetac_client_secret]
+        ask = "Client-Secret"
+        type = "string"
+        redact = true
+
+    [zugang.smtp2go]
+    name = "SMTP2GO"
+
+        [zugang.smtp2go.smtp2go_token]
+        ask = "API-Schlüssel"
+        type = "string"
+        redact = true
+
+    [zugang.entfernen]
+    name = "Zugang entfernen"
+
+        [zugang.entfernen.dienst]
+        bind = "null"
+        ask = "Dienst"
+        type = "select"
+        optional = true
+        choices.docbee = "DocBee"
+        choices.placetel = "Placetel"
+        choices.nospamproxy = "NoSpamProxy"
+        choices.exchange = "Exchange Online"
+        choices.nsight = "N-sight"
+        choices.updown = "updown.io"
+        choices.kuma = "Uptime Kuma"
+        choices.timetac = "TimeTac"
+        choices.smtp2go = "SMTP2GO"
+
+        [zugang.entfernen.zugang_entfernen]
+        ask = "Zugangsdaten entfernen"
+        type = "button"
+        style = "danger"
+
+[newsletter]
+name = "Newsletter"
+
+    [newsletter.versand]
+    name = "Versand"
+
+        [newsletter.versand.newsletter_absender]
+        ask = "Absender"
+        help = "Muss bei SMTP2GO unter Verified Senders bestätigt sein."
+        type = "string"
+
+        [newsletter.versand.newsletter_domains]
+        ask = "Erlaubte Empfängerdomains"
+        help = "Mit Komma getrennt. Leer gilt die Vorgabe der Morgenlage. Der Newsletter enthält interne Zahlen."
+        type = "string"
+
+    [newsletter.test]
+    name = "Stand und Test"
+
+        [newsletter.test.newsletter_stand]
+        type = "markdown"
+        ask = ""
+
+        [newsletter.test.test_adresse]
+        bind = "null"
+        ask = "Testausgabe an"
+        type = "string"
+        optional = true
+
+        [newsletter.test.newsletter_testen]
+        ask = "Testausgabe verschicken"
+        type = "button"
+        style = "info"
+
+[nas]
+name = "NAS"
+
+    [nas.geraete]
+    name = "Gemeldete Geräte"
+
+        [nas.geraete.nas_stand]
+        type = "markdown"
+        ask = ""
+
+        [nas.geraete.nas_geraet]
+        ask = "Seriennummer"
+        type = "select"
+        optional = true
+        choices = ["keins"]
+
+        [nas.geraete.nas_kunde]
+        bind = "null"
+        ask = "Kunde"
+        help = "Nur zum Freigeben oder Umbenennen nötig."
+        type = "string"
+        optional = true
+
+        [nas.geraete.nas_freigeben]
+        ask = "Freigeben und dem Kunden zuordnen"
+        type = "button"
+        style = "success"
+
+        [nas.geraete.nas_neu]
+        ask = "Neue Anmeldung erlauben"
+        help = "Für „Schlüssel passt nicht“, etwa nach einer Neuinstallation von DSM."
+        type = "button"
+        style = "info"
+
+        [nas.geraete.nas_loeschen]
+        ask = "NAS löschen"
+        help = "Vorher die Aufgabe auf dem NAS entfernen, sonst meldet es sich erneut."
+        type = "button"
+        style = "danger"
+
+    [nas.einrichten]
+    name = "Neues NAS einrichten"
+
+        [nas.einrichten.nas_skript]
+        ask = "Skript für den Aufgabenplaner"
+        help = "DSM: Systemsteuerung, Aufgabenplaner, Benutzerdefiniertes Skript, Benutzer root, jede Stunde. Den Text direkt in das Feld einfügen. Er enthält den Anmeldeschlüssel, also wie ein Passwort behandeln."
+        type = "text"
+        optional = true
+
+        [nas.einrichten.nas_schluessel_neu]
+        ask = "Neuen Anmeldeschlüssel erzeugen"
+        help = "Falls der alte bekannt wurde. Bereits angemeldete NAS laufen weiter."
+        type = "button"
+        style = "info"
+
+[weiteres]
+name = "Weiteres"
+
+    [weiteres.anzeige]
+    name = "Anzeige"
+
+        [weiteres.anzeige.teamlage_beispiel]
+        ask = "Teamlage mit Beispieldaten, solange TimeTac fehlt"
+        type = "boolean"
+
+        [weiteres.anzeige.hannover_de]
+        ask = "Veranstaltungen von hannover.de anzeigen"
+        help = "Erst nach Zustimmung der Betreiberin einschalten."
+        type = "boolean"
+
+        [weiteres.anzeige.cvss_ab]
+        ask = "Sicherheitslücken ab diesem CVSS-Wert"
+        help = "Leer gilt die Vorgabe der Morgenlage. Aktiv ausgenutzte Lücken erscheinen immer."
+        type = "string"
+
+    [weiteres.email]
+    name = "E-Mail-Statistik"
+
+        [weiteres.email.eigene_domains]
+        ask = "Eigene E-Mail-Domains"
+        help = "Mit Komma getrennt, nur für Exchange Online. Leer gilt die Vorgabe der Morgenlage. Fehlt eine Domain, stimmt die Richtung nicht."
+        type = "string"

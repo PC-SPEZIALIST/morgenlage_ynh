@@ -1,0 +1,146 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_abort_if_errors
+
+# YunoHost schreibt jeden Befehl samt Werten in sein Protokoll. Hier laufen Schlüssel und Kundennamen durch,
+# deshalb geht diese Mitschrift ins Leere.
+exec {mitschrift}> /dev/null
+BASH_XTRACEFD=$mitschrift
+
+vorhanden() { [ -d "$install_dir/code" ]; }
+# Ausgabe eines Skripts der Morgenlage. Klappt es nicht, steht der Grund im Feld, statt die ganze Seite zu blockieren.
+stand() {
+    if vorhanden; then morgenlage "$@" 2>&1 || true; else echo "Der Code der Morgenlage fehlt noch, siehe Übersicht."; fi
+}
+
+#=================================================
+# FELDER, DIE GESPEICHERT WERDEN
+#=================================================
+
+# Lesen, Prüfen und Speichern übernimmt für alle Felder konfig.php.
+for feld in docbee_url docbee_token placetel_token nospamproxy_url nospamproxy_token \
+    exchange_tenant exchange_client_id exchange_client_secret nsight_url nsight_token updown_token kuma_url kuma_token \
+    timetac_account timetac_client_id timetac_client_secret smtp2go_token \
+    newsletter_absender newsletter_domains eigene_domains cvss_ab teamlage_beispiel hannover_de; do
+    eval "get__$feld() { konfig anzeigen $feld; }
+        validate__$feld() { konfig pruefen $feld; }
+        set__$feld() { konfig setzen $feld; }"
+done
+
+ynh_app_config_apply() {
+    _ynh_app_config_apply
+    lokal_schreiben
+}
+
+#=================================================
+# ANZEIGE
+#=================================================
+
+get__zustand() {
+    local version
+    if ! vorhanden; then
+        if [ -f "$install_dir/abgelehnt" ]; then
+            sed 1d "$install_dir/abgelehnt" | konfig text danger
+        else
+            echo "Der Code fehlt noch. Den Deploy Key kopieren, in GitHub eintragen, dann „Jetzt aktualisieren“ anklicken." | konfig text warning
+        fi
+        return
+    fi
+    version=$(git -C "$install_dir/code" describe --tags --always)
+    if [ -f "$install_dir/abgelehnt" ]; then
+        sed 1d "$install_dir/abgelehnt" | konfig text danger
+    else
+        echo "Es läuft $version." | konfig text success
+    fi
+}
+get__deploy_schluessel() {
+    konfig text feld < "$geheim/deploy_ed25519.pub"
+    if vorhanden; then echo "visible: false"; fi
+}
+get__quellen_stand() { stand aktualisieren.php --status | konfig text liste; }
+get__newsletter_stand() { stand newsletter.php --status | konfig text liste; }
+get__nas_stand() { stand nas.php | konfig text liste; }
+get__nas_skript() { stand nas.php --skript | konfig text feld; }
+get__nas_geraet() {
+    # Die erste Spalte ist die Seriennummer. Andere Zeilen sind Hinweise.
+    if vorhanden; then morgenlage nas.php 2>/dev/null | sed -nE 's/^([A-Za-z0-9-]{4,40}) .*, Aufträge: [0-9]+$/\1/p' | konfig text auswahl; else konfig text auswahl < /dev/null; fi
+}
+
+#=================================================
+# KNÖPFE
+#=================================================
+
+# Führt einen Befehl aus und zeigt seine Ausgabe, bei Fehlern als Fehlermeldung.
+melden() {
+    local ausgabe code=0
+    ausgabe=$("$@" 2>&1) || code=$?
+    [ "$code" = 0 ] || ynh_die "${ausgabe:-Unbekannter Fehler, Code $code.}"
+    ynh_print_info "${ausgabe:-Fertig.}"
+}
+code_noetig() { vorhanden || ynh_die "Der Code der Morgenlage fehlt noch. Bitte zuerst unter Übersicht „Jetzt aktualisieren“ anklicken."; }
+geraet_noetig() {
+    code_noetig
+    [ -n "${nas_geraet:-}" ] && [ "$nas_geraet" != None ] && [ "$nas_geraet" != keins ] || ynh_die "Bitte zuerst ein NAS auswählen."
+}
+
+run__aktualisieren() {
+    local erster=1
+    if vorhanden; then erster=0; fi
+    melden "$paket/version-holen.sh"
+    if [ "$erster" = 1 ]; then
+        ynh_print_info "Die Daten werden zum ersten Mal abgerufen, das dauert etwa eine Minute."
+        # Einzelne Quellen dürfen fehlen, das Dashboard zeigt es an.
+        morgenlage aktualisieren.php > /dev/null 2>&1 || true
+    fi
+}
+
+run__abrufen() {
+    local quellen einzelne
+    code_noetig
+    case $quelle in
+        docbee | email | nsight | hannover_de) quellen=$quelle ;;
+        placetel) quellen=anrufe ;;
+        timetac) quellen=abwesenheit ;;
+        updown | kuma) quellen="$quelle ${quelle}_ausfall" ;;
+        *) quellen='' ;;
+    esac
+    if [ -z "$quellen" ]; then melden morgenlage aktualisieren.php; fi
+    for einzelne in $quellen; do melden morgenlage aktualisieren.php "--quelle=$einzelne"; done
+}
+
+run__zugang_entfernen() {
+    [ -n "${dienst:-}" ] && [ "$dienst" != None ] || ynh_die "Bitte zuerst einen Dienst auswählen."
+    konfig entfernen "$dienst"
+    lokal_schreiben
+    ynh_print_info "Entfernt. Den Schlüssel bitte auch beim Anbieter löschen."
+}
+
+run__newsletter_testen() {
+    code_noetig
+    [ -n "${test_adresse:-}" ] && [ "$test_adresse" != None ] || ynh_die "Bitte eine Adresse eintragen."
+    melden morgenlage newsletter.php "--test=$test_adresse"
+}
+
+run__nas_freigeben() {
+    geraet_noetig
+    [ -n "${nas_kunde:-}" ] && [ "$nas_kunde" != None ] || ynh_die "Bitte den Kunden eintragen."
+    melden morgenlage nas.php "--freigeben=$nas_geraet" "--kunde=$nas_kunde"
+}
+run__nas_neu() {
+    geraet_noetig
+    melden morgenlage nas.php "--neu=$nas_geraet"
+}
+run__nas_loeschen() {
+    geraet_noetig
+    melden morgenlage nas.php "--loeschen=$nas_geraet"
+}
+run__nas_schluessel_neu() {
+    konfig nas-schluessel
+    lokal_schreiben
+    ynh_print_info "Neuer Anmeldeschlüssel gespeichert. Das Skript unten enthält ihn bereits."
+}
+
+ynh_app_config_run "$1"

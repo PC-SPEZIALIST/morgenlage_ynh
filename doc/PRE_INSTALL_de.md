@@ -1,0 +1,3 @@
+- Die App belegt eine ganze Domain, am besten eine eigene Subdomain mit gültigem Zertifikat.
+- Als Zugriff eure Mitarbeitergruppe wählen. Die Seiten enthalten Kundendaten.
+- Danach wird ein Deploy Key in GitHub eingetragen. Dafür braucht es Verwaltungsrechte im Repo der Morgenlage.
