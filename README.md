@@ -6,7 +6,7 @@ Installiert die Morgenlage, das interne Morgen-Dashboard von PC-SPEZIALIST Hanno
 
 ## Installieren
 
-Nötig sind YunoHost ab 12.1.17, eine eigene Subdomain mit gültigem Zertifikat und Verwaltungsrechte im Repo der Morgenlage. Vorher eine Sicherung des Servers anlegen.
+Nötig sind YunoHost ab 12.1.17 (geprüft mit 12.1.45 und 13.0.10), eine eigene Subdomain mit gültigem Zertifikat und Verwaltungsrechte im Repo der Morgenlage. Vorher eine Sicherung des Servers anlegen.
 
 1. In der YunoHost-Verwaltung unter **Applikationen, Installieren** ganz unten **Benutzerdefinierte Applikation installieren** wählen und diese Adresse eintragen:
 

@@ -4,7 +4,7 @@ Alles Alltägliche steht in den Einstellungen der App: Version, Datenquellen, Zu
 
 - Klappt ein Knopf nicht, zeigt YunoHost ein Fenster „interner Fehler“. Der eigentliche Grund steht darin ganz unten im gelben Feld. Die Verweise auf das Forum von YunoHost helfen dabei nicht.
 - Erfolgsmeldungen stehen unten unter „Verlauf“.
-- Bleibt die Seite nach dem Neuladen leer, die App unter „Applikationen“ neu öffnen. Das ist ein Fehler in YunoHost 13.
+- Bleibt die Seite nach dem Neuladen leer, die App unter „Applikationen“ neu öffnen. Das ist ein Fehler in YunoHost.
 
 ### Wie Updates laufen
 
