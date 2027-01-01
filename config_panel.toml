@@ -300,3 +300,16 @@ name = "Weiteres"
         ask = "Eigene E-Mail-Domains"
         help = "Mit Komma getrennt, nur für Exchange Online. Leer gilt die Vorgabe der Morgenlage. Fehlt eine Domain, stimmt die Richtung nicht."
         type = "string"
+
+    [weiteres.umami]
+    name = "Seitenaufrufe mit Umami zählen"
+
+        [weiteres.umami.umami_url]
+        ask = "Adresse von Umami"
+        help = "Beispiel: https://umami.example.com. Leer wird nichts gezählt. Braucht die Morgenlage ab v0.1.1."
+        type = "string"
+
+        [weiteres.umami.umami_website]
+        ask = "Website-ID"
+        help = "Steht in Umami in den Einstellungen der Website. Übertragen wird nur, welche Seite geöffnet wurde, nie wer."
+        type = "string"

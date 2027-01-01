@@ -34,6 +34,8 @@ const FELDER = [
     'newsletter_domains' => ['newsletter_domains', 'domains', ''],
     'eigene_domains' => ['eigene_domains', 'domains', ''],
     'cvss_ab' => ['cvss_ab', 'cvss', ''],
+    'umami_url' => ['umami.url', 'url', ''],
+    'umami_website' => ['umami.website', 'kennung', ''],
     'teamlage_beispiel' => ['simulieren', 'schalter', '1'],
     'hannover_de' => ['abgeschaltet', 'schalter', '0'],
 ];
