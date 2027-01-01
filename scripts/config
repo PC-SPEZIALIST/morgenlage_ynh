@@ -22,7 +22,7 @@ stand() {
 
 # Lesen, Prüfen und Speichern übernimmt für alle Felder konfig.php.
 for feld in docbee_url docbee_token placetel_token nospamproxy_url nospamproxy_token \
-    exchange_tenant exchange_client_id exchange_client_secret nsight_url nsight_token updown_token kuma_url kuma_token \
+    exchange_tenant exchange_client_id exchange_client_secret nsight_url nsight_token updown_token kuma_url kuma_token umami_link \
     timetac_account timetac_client_id timetac_client_secret smtp2go_token \
     newsletter_absender newsletter_domains eigene_domains cvss_ab umami_url umami_website teamlage_beispiel hannover_de; do
     eval "get__$feld() { konfig anzeigen $feld; }
@@ -104,6 +104,7 @@ run__abrufen() {
         docbee | email | nsight | hannover_de) quellen=$quelle ;;
         placetel) quellen=anrufe ;;
         timetac) quellen=abwesenheit ;;
+        umami) quellen=webseite ;;
         updown | kuma) quellen="$quelle ${quelle}_ausfall" ;;
         *) quellen='' ;;
     esac

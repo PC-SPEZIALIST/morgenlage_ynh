@@ -25,6 +25,7 @@ const FELDER = [
     'updown_token' => ['zugang.updown.token', 'geheim', ''],
     'kuma_url' => ['zugang.kuma.url', 'url', ''],
     'kuma_token' => ['zugang.kuma.token', 'geheim', ''],
+    'umami_link' => ['zugang.umami.link', 'freigabe', ''],
     'timetac_account' => ['zugang.timetac.account', 'kennung', ''],
     'timetac_client_id' => ['zugang.timetac.client_id', 'kennung', ''],
     'timetac_client_secret' => ['zugang.timetac.client_secret', 'geheim', ''],
@@ -87,6 +88,7 @@ $mangel = static function (string $feld, string $wert) use ($liste): ?string {
     return match (FELDER[$feld][1]) {
         'server' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?$#Di', $wert) ? null : 'Nur die Adresse des Servers mit https, ohne Pfad. Beispiel: https://firma.docbee.com',
         'url' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~/-]*)?$#Di', $wert) ? null : 'Die Adresse muss mit https beginnen.',
+        'freigabe' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~-]+)*/share/[A-Za-z0-9_-]+(/[A-Za-z0-9._~/-]*)?$#Di', $wert) ? null : 'Der Freigabelink aus Umami, Beispiel: https://umami.example.com/share/AbC123',
         'geheim' => preg_match('/^[\x21-\x7e]+$/D', $wert) ? null : 'Der Schlüssel enthält Leerzeichen, Umlaute oder Zeilenumbrüche. Bitte neu kopieren.',
         'kennung' => preg_match('/^[A-Za-z0-9._-]+$/D', $wert) ? null : 'Erlaubt sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.',
         'absender' => preg_match('/^(?:[^<>@\r\n]{1,80} <([^<>@\s]+@[^<>@\s]+)>|([^<>@\s]+@[^<>@\s]+))$/Du', $wert, $m)

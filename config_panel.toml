@@ -41,6 +41,7 @@ name = "Übersicht"
         choices.nsight = "N-sight"
         choices.updown = "updown.io"
         choices.kuma = "Uptime Kuma"
+        choices.umami = "Umami"
         choices.timetac = "TimeTac"
         choices.hannover_de = "hannover.de"
 
@@ -137,6 +138,16 @@ help = "Gespeicherte Schlüssel werden nicht mehr angezeigt. Ein leeres Feld lä
         type = "string"
         redact = true
 
+    [zugang.umami]
+    name = "Umami (Besucherzahlen der Webseite)"
+
+        [zugang.umami.umami_link]
+        ask = "Freigabelink"
+        help = "In Umami in den Einstellungen der Website eine Freigabe mit dem Bereich Übersicht anlegen. Braucht die Morgenlage ab v0.1.1."
+        type = "string"
+        example = "https://umami.example.com/share/AbC123"
+        redact = true
+
     [zugang.timetac]
     name = "TimeTac"
 
@@ -176,6 +187,7 @@ help = "Gespeicherte Schlüssel werden nicht mehr angezeigt. Ein leeres Feld lä
         choices.nsight = "N-sight"
         choices.updown = "updown.io"
         choices.kuma = "Uptime Kuma"
+        choices.umami = "Umami"
         choices.timetac = "TimeTac"
         choices.smtp2go = "SMTP2GO"
 
