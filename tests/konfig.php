@@ -60,6 +60,7 @@ foreach ([
     ['exchange_tenant', "x'); phpinfo();//", false], ['newsletter_absender', 'Morgenlage <a@example.com>', true], ['newsletter_absender', "a@example.com\nBcc: b@example.com", false],
     ['newsletter_absender', 'kaputt', false], ['newsletter_domains', 'Example.com; @example.org', true], ['newsletter_domains', 'example', false],
     ['cvss_ab', '7,5', true], ['cvss_ab', '11', false], ['cvss_ab', '', true],
+    ['umami_url', 'https://umami.example.com', true], ['umami_url', 'http://umami.example.com', false], ['umami_website', '<script>', false],
 ] as [$feld, $wert, $gueltig]) {
     $text = $konfig(['pruefen', $feld], [$feld => $wert])[1];
     $gleich("$feld " . json_encode($wert, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ($gueltig ? ' passt' : ' passt nicht'), $gueltig, $text === '');
@@ -73,6 +74,13 @@ $werte = $lokal();
 $gleich('Domains als Liste', ['example.com', 'example.org'], $werte['newsletter_domains']);
 $gleich('CVSS mit Komma', 7.5, $werte['cvss_ab']);
 $gleich('Umgelegte Schalter leeren die Listen', [[], []], [$werte['simulieren'], $werte['abgeschaltet']]);
+
+$konfig(['setzen', 'umami_url'], ['umami_url' => 'https://umami.example.com']);
+$konfig(['setzen', 'umami_website'], ['umami_website' => 'af84-1d35']);
+$gleich('Umami', ['url' => 'https://umami.example.com', 'website' => 'af84-1d35'], $lokal()['umami'] ?? null);
+$konfig(['setzen', 'umami_url'], ['umami_url' => '']);
+$konfig(['setzen', 'umami_website'], ['umami_website' => '']);
+$gleich('Leere Felder schalten Umami ab', false, isset($lokal()['umami']));
 
 $gleich('Zugang entfernen', 0, $konfig(['entfernen', 'docbee'])[0]);
 $gleich('Er ist weg, der Rest bleibt', ['nas', 'nsight'], array_values(array_intersect(['docbee', 'nas', 'nsight'], array_keys($lokal()['zugang']))));
