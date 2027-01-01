@@ -139,11 +139,11 @@ help = "Gespeicherte Schlüssel werden nicht mehr angezeigt. Ein leeres Feld lä
         redact = true
 
     [zugang.umami]
-    name = "Umami (Besucherzahlen der Webseite)"
+    name = "Umami (Besucherzahlen der Webseiten)"
 
         [zugang.umami.umami_link]
-        ask = "Freigabelink"
-        help = "In Umami in den Einstellungen der Website eine Freigabe mit dem Bereich Übersicht anlegen. Braucht die Morgenlage ab v0.1.1."
+        ask = "Freigabelinks"
+        help = "In Umami in den Einstellungen jeder Website eine Freigabe mit dem Bereich Übersicht anlegen. Mit Komma getrennt, die Kachel behält die Reihenfolge. Mehrere Links brauchen eine Morgenlage nach v0.1.1."
         type = "string"
         example = "https://umami.example.com/share/AbC123"
         redact = true
