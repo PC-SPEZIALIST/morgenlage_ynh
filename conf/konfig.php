@@ -75,6 +75,8 @@ $bereinigt = static function (string $feld, string $wert) use ($liste): string {
     return match (FELDER[$feld][1]) {
         'server' => rtrim($wert, '/'),
         'domains' => implode(', ', $liste($wert)),
+        // Anders als bei Domains zählt hier die Groß- und Kleinschreibung.
+        'freigabe' => implode(', ', array_unique(preg_split('/[\s,;]+/', $wert, -1, PREG_SPLIT_NO_EMPTY))),
         'schalter' => in_array(strtolower($wert), ['1', 'true', 'yes', 'on'], true) ? '1' : '0',
         'cvss' => str_replace(',', '.', $wert),
         default => $wert,
@@ -88,7 +90,7 @@ $mangel = static function (string $feld, string $wert) use ($liste): ?string {
     return match (FELDER[$feld][1]) {
         'server' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?$#Di', $wert) ? null : 'Nur die Adresse des Servers mit https, ohne Pfad. Beispiel: https://firma.docbee.com',
         'url' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~/-]*)?$#Di', $wert) ? null : 'Die Adresse muss mit https beginnen.',
-        'freigabe' => preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~-]+)*/share/[A-Za-z0-9_-]+(/[A-Za-z0-9._~/-]*)?$#Di', $wert) ? null : 'Der Freigabelink aus Umami, Beispiel: https://umami.example.com/share/AbC123',
+        'freigabe' => array_filter(explode(', ', $wert), static fn(string $l): bool => !preg_match('#^https://[a-z0-9.-]+(:\d{1,5})?(/[A-Za-z0-9._~-]+)*/share/[A-Za-z0-9_-]+(/[A-Za-z0-9._~/-]*)?$#Di', $l)) === [] ? null : 'Nur Freigabelinks aus Umami, mit Komma getrennt. Beispiel: https://umami.example.com/share/AbC123',
         'geheim' => preg_match('/^[\x21-\x7e]+$/D', $wert) ? null : 'Der Schlüssel enthält Leerzeichen, Umlaute oder Zeilenumbrüche. Bitte neu kopieren.',
         'kennung' => preg_match('/^[A-Za-z0-9._-]+$/D', $wert) ? null : 'Erlaubt sind Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.',
         'absender' => preg_match('/^(?:[^<>@\r\n]{1,80} <([^<>@\s]+@[^<>@\s]+)>|([^<>@\s]+@[^<>@\s]+))$/Du', $wert, $m)

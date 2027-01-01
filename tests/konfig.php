@@ -62,6 +62,7 @@ foreach ([
     ['cvss_ab', '7,5', true], ['cvss_ab', '11', false], ['cvss_ab', '', true],
     ['umami_url', 'https://umami.example.com', true], ['umami_url', 'http://umami.example.com', false], ['umami_website', '<script>', false],
     ['umami_link', 'https://umami.example.com/share/AbC_1-2', true], ['umami_link', 'https://example.com/stat/share/AbC/overview', true], ['umami_link', 'https://umami.example.com/websites/1', false], ['umami_link', 'http://umami.example.com/share/AbC', false],
+    ['umami_link', 'https://umami.example.com/share/AbC, https://umami.example.com/share/DeF', true], ['umami_link', 'https://umami.example.com/share/AbC, falsch', false],
 ] as [$feld, $wert, $gueltig]) {
     $text = $konfig(['pruefen', $feld], [$feld => $wert])[1];
     $gleich("$feld " . json_encode($wert, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ($gueltig ? ' passt' : ' passt nicht'), $gueltig, $text === '');
@@ -84,6 +85,8 @@ $konfig(['setzen', 'umami_website'], ['umami_website' => '']);
 $gleich('Leere Felder schalten Umami ab', false, isset($lokal()['umami']));
 $konfig(['setzen', 'umami_link'], ['umami_link' => 'https://umami.example.com/share/AbC']);
 $gleich('Freigabelink', 'https://umami.example.com/share/AbC', $lokal()['zugang']['umami']['link'] ?? null);
+$konfig(['setzen', 'umami_link'], ['umami_link' => "https://u.example/share/AbC;https://u.example/share/abc https://u.example/share/AbC,"]);
+$gleich('Mehrere Freigabelinks, doppelte nur einmal', 'https://u.example/share/AbC, https://u.example/share/abc', $lokal()['zugang']['umami']['link']);
 $konfig(['entfernen', 'umami']);
 $gleich('Freigabelink entfernt', false, isset($lokal()['zugang']['umami']));
 

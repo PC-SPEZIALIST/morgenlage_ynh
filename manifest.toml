@@ -8,7 +8,7 @@ description.en = "Internal morning dashboard and newsletter of PC-SPEZIALIST Han
 description.de = "Internes Morgen-Dashboard mit Newsletter von PC-SPEZIALIST Hannover"
 
 # Version dieses Pakets. Welche Version der Morgenlage läuft, steht in den Einstellungen der App.
-version = "1.0~ynh3"
+version = "1.0~ynh4"
 
 maintainers = []
 
